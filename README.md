@@ -5,19 +5,22 @@
 ## Структура
 
 ```
-k8s/
-├── 00-namespace.yaml
-├── 01-backend-deployment.yaml
-├── 02-backend-service.yaml
-├── 03-frontend-deployment.yaml
-├── 04-frontend-service.yaml
-└── 05-ingress.yaml
+infrastructure-store/
+└── helm/
+    └── momo-store/
+        ├── Chart.yaml
+        ├── values.yaml
+        └── charts/
+            ├── backend/
+            └── frontend/
 ```
 
-## Деплой через kubectl
+## Деплой
 
 ```bash
-kubectl apply -f k8s/
+helm upgrade --install momo-store helm/momo-store/ \
+  --namespace momo-store \
+  --create-namespace
 ```
 
 ## Секреты

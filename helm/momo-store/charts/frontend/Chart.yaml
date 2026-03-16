@@ -1,0 +1,7 @@
+apiVersion: v2
+type: application
+name: frontend
+description: Momo Store Frontend
+
+version: 0.1.0
+appVersion: "latest"
