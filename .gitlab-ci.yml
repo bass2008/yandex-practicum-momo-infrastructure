@@ -1,0 +1,36 @@
+stages:
+  - lint
+  - publish
+
+variables:
+  CHART_DIR: helm/momo-store
+
+lint:
+  stage: lint
+  image: alpine/helm:latest
+  script:
+    - helm lint $CHART_DIR
+  rules:
+    - if: $CI_COMMIT_BRANCH
+
+publish-helm:
+  stage: publish
+  image: alpine/helm:latest
+  before_script:
+    - apk add --no-cache curl
+  script:
+    - CHART_VERSION=$(grep '^version:' $CHART_DIR/Chart.yaml | awk '{print $2}')
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "dev" ]; then
+        CHART_VERSION="${CHART_VERSION}-dev.${CI_PIPELINE_ID}"
+      fi
+    - echo "Publishing momo-store chart version $CHART_VERSION"
+    - helm package $CHART_DIR --version $CHART_VERSION
+    - >
+      curl -u $NEXUS_HELM_USER:$NEXUS_HELM_PASSWORD
+      --upload-file momo-store-${CHART_VERSION}.tgz
+      ${NEXUS_HELM_REPO}momo-store-${CHART_VERSION}.tgz
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "release"
+    - if: $CI_COMMIT_BRANCH == "dev"
