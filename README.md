@@ -51,6 +51,10 @@ helm repo add momo-store-helm <NEXUS_HELM_REPO> \
   --username <NEXUS_HELM_USER> --password <NEXUS_HELM_PASSWORD>
 helm repo update
 helm search repo momo-store-helm
+
+# Проверка всех опубликованных версий, включая dev
+helm repo update
+helm search repo momo-store-helm/momo-store --versions --devel
 ```
 
 ### Версионирование чартов
