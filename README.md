@@ -81,3 +81,27 @@ helm search repo momo-store-helm/momo-store --versions --devel
 # 2. Запушьте изменения в main или release
 # CI автоматически опубликует momo-store-0.2.0.tgz в Nexus
 ```
+
+
+## Terraform infrastructure
+
+Terraform конфигурация для развёртывания кластера k8s в Yandex Cloud.
+
+### Запуск
+1. Задайте переменные окружения или значения в `terraform.tfvars`:
+   ```bash
+   export TF_VAR_yc_token="..."
+   export TF_VAR_yc_cloud_id="..."
+   export TF_VAR_yc_folder_id="..."
+   export TF_VAR_ssh_public_key="$(cat ~/.ssh/id_rsa.pub)"
+   ```
+2. Выполните:
+   ```bash
+   terraform init
+   terraform apply
+   ```
+3. Получить kubeconfig:
+   ```bash
+   yc managed-kubernetes cluster get-credentials momo-store-cluster --external 
+   ```
+4. Для удаления ресурсов используйте `terraform destroy`.
