@@ -181,6 +181,7 @@ variable "node_nat" {
   default     = true
 }
 
+
 variable "labels" {
   type        = map(string)
   description = "Common labels for cluster resources"
