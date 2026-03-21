@@ -30,6 +30,10 @@ spec:
     spec:
       imagePullSecrets:
         - name: {{ .Values.global.imagePullSecrets }}
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: nginx-config
       containers:
         - name: frontend
           image: {{ .Values.image }}:{{ .Values.imageTag }}
@@ -43,6 +47,10 @@ spec:
             limits:
               memory: {{ .Values.resources.limits.memory }}
               cpu: {{ .Values.resources.limits.cpu }}
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
           readinessProbe:
             httpGet:
               path: /momo-store/

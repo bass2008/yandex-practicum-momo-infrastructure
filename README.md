@@ -15,6 +15,23 @@ infrastructure-store/
             └── frontend/
 ```
 
+## Git Flow
+
+Репозиторий использует следующую модель ветвления:
+
+| Ветка                      | Назначение           | lint | publish         | deploy |
+|----------------------------|----------------------|------|-----------------|--------|
+| `feature/*`, `fix/*` и др. | разработка           | ✅   | ❌              | ❌     |
+| `dev`                      | интеграция изменений | ✅   | ✅ (dev-версия) | ❌     |
+| `main`                     | стабильный код       | ✅   | ✅              | ❌     |
+| `release`                  | production-релиз     | ✅   | ✅              | ✅     |
+
+**Процесс:**
+1. Разработка ведётся в `feature/*` ветках
+2. После проверки мёржится в `dev` — публикуется dev-версия чарта
+3. После тестирования мёржится в `main`
+4. Для деплоя в production — мёрж в `release`
+
 ## Деплой
 
 ```bash
@@ -22,11 +39,6 @@ helm upgrade --install momo-store helm/momo-store/ \
   --namespace momo-store \
   --create-namespace
 ```
-
-## Секреты
-
-Секреты в репозитории не хранятся. Передаются через переменные GitLab CI (Settings → CI/CD → Variables).  
-`imagePullSecrets` (`gitlab-registry`) создаётся на кластере вручную или через CI перед деплоем.
 
 ## Публикация Helm Chart'a
 
@@ -51,6 +63,10 @@ helm repo add momo-store-helm <NEXUS_HELM_REPO> \
   --username <NEXUS_HELM_USER> --password <NEXUS_HELM_PASSWORD>
 helm repo update
 helm search repo momo-store-helm
+
+# Проверка всех опубликованных версий, включая dev
+helm repo update
+helm search repo momo-store-helm/momo-store --versions --devel
 ```
 
 ### Версионирование чартов
@@ -59,11 +75,11 @@ helm search repo momo-store-helm
 
 Итоговая версия при публикации зависит от ветки:
 
-| Ветка | Формат версии | Пример |
-|---|---|---|
-| `main` | `{version}` | `0.1.0` |
-| `release` | `{version}` | `0.1.0` |
-| `dev` | `{version}-dev.{pipeline_id}` | `0.1.0-dev.12345` |
+| Ветка     | Формат версии                  | Пример              |
+|-----------|--------------------------------|---------------------|
+| `main`    | `{version}`                    | `0.1.0`             |
+| `release` | `{version}`                    | `0.1.0`             |
+| `dev`     | `{version}-dev.{pipeline_id}`  | `0.1.0-dev.12345`   |
 
 **Правила:**
 - `main` и `release` публикуют стабильные версии — перед мержем необходимо вручную обновить `version` в `Chart.yaml`
@@ -77,3 +93,23 @@ helm search repo momo-store-helm
 # 2. Запушьте изменения в main или release
 # CI автоматически опубликует momo-store-0.2.0.tgz в Nexus
 ```
+
+
+## Terraform infrastructure
+
+Terraform конфигурация для развёртывания кластера k8s в Yandex Cloud.
+State хранится в Yandex Object Storage (S3-совместимый backend).
+
+```
+terraform/
+├── bootstrap/   ← одноразовый: создаёт S3 бакет для state
+└── ...          ← основной: k8s кластер, сеть
+```
+
+### Первый запуск
+
+Смотри [`terraform/bootstrap/README.md`](terraform/bootstrap/README.md).
+
+### Регулярное использование
+
+Смотри [`terraform/README.md`](terraform/README.md).
