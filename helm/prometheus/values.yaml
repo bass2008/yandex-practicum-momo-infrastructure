@@ -12,9 +12,9 @@
 #    scrape_interval: 60s
 #  # Пример значений для сервиса Managed MongoDB
 #  - service: managed-mongodb
-#    serviceId: cakvctgrte4hunhvs8f
-#    folderId: b1g2hqnugteh52j2dfr
-#    bearer_token: REDACTED-YC-TOKEN
+#    serviceId: <ID запущенного инстанса сервиса в Yandex Cloud>
+#    folderId: <ID фолдера в Yandex Cloud>
+#    bearer_token: <Токен авторизации>
 #    scrape_interval: 60s
 
 yandex_cloud_services: []
