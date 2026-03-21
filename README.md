@@ -15,6 +15,25 @@ infrastructure-store/
             └── frontend/
 ```
 
+## Устройство репозитория
+
+```
+infrastructure-store/
+├── helm/
+│   ├── momo-store/        ← Helm-чарт приложения (публикуется в Nexus)
+│   │   ├── Chart.yaml
+│   │   ├── values.yaml
+│   │   └── charts/
+│   │       ├── backend/
+│   │       └── frontend/
+│   ├── prometheus/        ← Helm-чарт Prometheus
+│   ├── grafana/           ← Helm-чарт Grafana
+│   └── loki-stack/        ← конфигурация Loki + Promtail
+└── terraform/
+    ├── bootstrap/         ← одноразовый: создаёт S3 бакет для state
+    └── ...                ← k8s кластер, сеть (Yandex Cloud)
+```
+
 ## Git Flow
 
 Репозиторий использует следующую модель ветвления:
@@ -31,6 +50,14 @@ infrastructure-store/
 2. После проверки мёржится в `dev` — публикуется dev-версия чарта
 3. После тестирования мёржится в `main`
 4. Для деплоя в production — мёрж в `release`
+
+## Правила внесения изменений
+
+- Изменения в Helm-чарты вносятся через `feature/*` ветки и ревью в MR
+- Перед мержем в `main`/`release` вручную обновить `version` в `helm/momo-store/Chart.yaml`
+- Terraform-изменения применяются только из `release` ветки через CI (не вручную)
+- Секреты (токены, пароли) хранить только в переменных GitLab CI, не в репозитории
+- Мониторинг (Prometheus, Grafana, Loki) деплоится вручную один раз и не управляется основным Helm-чартом
 
 ## Деплой
 
