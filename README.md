@@ -147,6 +147,39 @@ Datasource Prometheus настраивается автоматически че
 | `kubernetes-pods`        | Поды `momo-store` с аннотацией `prometheus.io/scrape: "true"` |
 | `kubernetes-nodes-cadvisor` | kubelet `/metrics/cadvisor` — container CPU/memory |
 
+### Логи (Loki + Promtail)
+
+Loki разворачивается через официальный Helm chart. Promtail автоматически собирает логи со всех подов кластера.
+
+```bash
+helm repo add grafana https://grafana.github.io/helm-charts
+helm repo update
+
+helm upgrade --install loki-stack grafana/loki-stack \
+  --namespace monitoring \
+  --set promtail.enabled=true \
+  --set loki.enabled=true \
+  --set grafana.enabled=false
+```
+
+После деплоя добавить datasource Loki в Grafana (Explore → Loki → URL):
+
+```
+http://loki-stack.monitoring.svc.cluster.local:3100
+```
+
+Либо через API:
+
+```bash
+kubectl exec -n monitoring deployment/grafana -- \
+  wget -qO- --post-data='{"name":"Loki","type":"loki","url":"http://loki-stack.monitoring.svc.cluster.local:3100","access":"proxy","isDefault":false}' \
+  --header='Content-Type: application/json' \
+  --header='Authorization: Basic <BASE64(admin:password)>' \
+  http://localhost:3000/api/datasources
+```
+
+Логи смотреть в Grafana → Explore → datasource Loki → выбрать label `namespace` = `momo-store`.
+
 ### Добавить дашборд
 
 Dashboards → Import → вставить ID из grafana.com или загрузить JSON.
