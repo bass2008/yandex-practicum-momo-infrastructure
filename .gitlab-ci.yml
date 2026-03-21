@@ -44,6 +44,7 @@ deploy:
     - echo "$KUBECONFIG_BASE64" | base64 -d > ~/.kube/config
     - chmod 600 ~/.kube/config
     - kubectl cluster-info
+    - kubectl create namespace momo-store --dry-run=client -o yaml | kubectl apply -f -
     - >
       kubectl create secret docker-registry gitlab-registry
       --namespace momo-store
