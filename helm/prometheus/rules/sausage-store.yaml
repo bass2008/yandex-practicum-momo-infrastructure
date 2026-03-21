@@ -1,0 +1,48 @@
+---
+groups:
+  - name: Sausage store rules
+    rules:
+
+    - alert: InstanceDown
+      expr: absent(up{app="std-043-16-backend"}) == 1 or up{app="std-043-16-backend"} == 0
+      for: 1m
+      labels:
+        severity: critical
+        project: "sausage_store"
+        component: "Backend"
+      annotations:
+        summary: "Backend instance is down"
+        description: "Backend has been unavailable for more than 1 minute."
+
+    - alert: Http500Errors
+      expr: rate(http_server_requests_seconds_count{app="std-043-16-backend", status="500"}[1m]) > 0
+      for: 1m
+      labels:
+        severity: critical
+        project: "sausage_store"
+        component: "Backend"
+      annotations:
+        summary: "HTTP 500 errors on backend"
+        description: "Backend is returning HTTP 500 errors."
+
+    - alert: HighLatencyApiOrders
+      expr: histogram_quantile(0.95, rate(http_server_requests_seconds_bucket{app="std-043-16-backend", uri="/api/orders", method="POST"}[5m])) > 0.1
+      for: 5m
+      labels:
+        severity: critical
+        project: "sausage_store"
+        component: "Backend"
+      annotations:
+        summary: "High latency on POST /api/orders"
+        description: "95th percentile latency for POST /api/orders exceeds 100ms over the last 5 minutes."
+
+    - alert: ActuatorPrometheusErrors
+      expr: rate(http_server_requests_seconds_count{app="std-043-16-backend", uri="/actuator/prometheus", status=~"[45].."}[2m]) > 0
+      for: 2m
+      labels:
+        severity: critical
+        project: "sausage_store"
+        component: "Backend"
+      annotations:
+        summary: "/actuator/prometheus endpoint errors"
+        description: "/actuator/prometheus is returning error responses (4xx or 5xx) for more than 2 minutes."

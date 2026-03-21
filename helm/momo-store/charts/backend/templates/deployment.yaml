@@ -27,6 +27,10 @@ spec:
     metadata:
       labels:
         app: backend
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "{{ .Values.port }}"
+        prometheus.io/path: "/metrics"
     spec:
       imagePullSecrets:
         - name: {{ .Values.global.imagePullSecrets }}

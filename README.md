@@ -113,3 +113,40 @@ terraform/
 ### Регулярное использование
 
 Смотри [`terraform/README.md`](terraform/README.md).
+
+## Мониторинг
+
+Prometheus и Grafana разворачиваются один раз вручную в namespace `monitoring`.
+
+### Деплой
+
+```bash
+kubectl create namespace monitoring
+
+helm upgrade --install prometheus helm/prometheus \
+  --namespace monitoring
+
+helm upgrade --install grafana helm/grafana \
+  --namespace monitoring
+```
+
+### Доступ
+
+| Сервис     | URL                                      |
+|------------|------------------------------------------|
+| Grafana    | http://\<INGRESS_IP\>/grafana    |
+| Prometheus | http://\<INGRESS_IP\>/prometheus |
+
+Grafana: логин и пароль задаются при первом входе.
+Datasource Prometheus настраивается автоматически через `values.yaml`.
+
+### Что собирается
+
+| Job                      | Источник                              |
+|--------------------------|---------------------------------------|
+| `kubernetes-pods`        | Поды `momo-store` с аннотацией `prometheus.io/scrape: "true"` |
+| `kubernetes-nodes-cadvisor` | kubelet `/metrics/cadvisor` — container CPU/memory |
+
+### Добавить дашборд
+
+Dashboards → Import → вставить ID из grafana.com или загрузить JSON.
