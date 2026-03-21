@@ -40,8 +40,6 @@ spec:
         args:
           - --config.file=/etc/prometheus/prometheus.yml
           - --web.enable-lifecycle
-          - --web.external-url=/prometheus
-          - --web.route-prefix=/prometheus
           - --log.level=debug
         ports:
           - containerPort: 9090
