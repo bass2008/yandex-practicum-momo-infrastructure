@@ -1,0 +1,12 @@
+{{- if .Values.datasources }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasources
+  namespace: {{ .Release.Namespace }}
+data:
+{{- range $key, $value := .Values.datasources }}
+  {{ $key }}: |
+{{ $value | toYaml | indent 4 }}
+{{- end }}
+{{- end }}
