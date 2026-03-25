@@ -22,9 +22,10 @@ resource "yandex_iam_service_account_static_access_key" "terraform_state" {
 }
 
 resource "yandex_storage_bucket" "terraform_state" {
-  bucket     = var.tf_state_bucket_name
-  access_key = yandex_iam_service_account_static_access_key.terraform_state.access_key
-  secret_key = yandex_iam_service_account_static_access_key.terraform_state.secret_key
+  bucket        = var.tf_state_bucket_name
+  access_key    = yandex_iam_service_account_static_access_key.terraform_state.access_key
+  secret_key    = yandex_iam_service_account_static_access_key.terraform_state.secret_key
+  force_destroy = true
 
   versioning {
     enabled = true
@@ -34,9 +35,10 @@ resource "yandex_storage_bucket" "terraform_state" {
 }
 
 resource "yandex_storage_bucket" "static" {
-  bucket     = var.static_bucket_name
-  access_key = yandex_iam_service_account_static_access_key.terraform_state.access_key
-  secret_key = yandex_iam_service_account_static_access_key.terraform_state.secret_key
+  bucket        = var.static_bucket_name
+  access_key    = yandex_iam_service_account_static_access_key.terraform_state.access_key
+  secret_key    = yandex_iam_service_account_static_access_key.terraform_state.secret_key
+  force_destroy = true
 
   anonymous_access_flags {
     read        = true
